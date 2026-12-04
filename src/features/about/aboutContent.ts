@@ -4,7 +4,6 @@ export const about = {
   title: "Made by UNCeans, for UNCeans",
   paragraphs: [
     "UNC Bidyo is a student organization of photographers, videographers and editors who document campus life, from university-wide events to the small moments in between.",
-    "[placeholder: when Bidyo started and what it stands for]",
   ],
   stats: [
     { value: "20+", label: "Events covered" },
