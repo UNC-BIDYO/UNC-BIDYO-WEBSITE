@@ -3,20 +3,11 @@
 export const faqs: { question: string; answer: string }[] = [
   {
     question: "Who can book Bidyo?",
-    answer:
-      "[placeholder: e.g. UNC offices, colleges and student organizations. Say whether outside clients can book too.]",
+    answer: "UNC offices, colleges and student organizations.",
   },
   {
     question: "How early should we book?",
-    answer: "[placeholder: minimum lead time, e.g. at least two weeks before the event.]",
-  },
-  {
-    question: "Is there a fee?",
-    answer: "[placeholder: whether coverage is free for UNC organizations, and how quotes work.]",
-  },
-  {
-    question: "When do we get the photos and videos?",
-    answer: "[placeholder: turnaround for photos, highlight posts and edited videos.]",
+    answer: "Book at least 2 weeks before the event.",
   },
   {
     question: "How do we request coverage?",
