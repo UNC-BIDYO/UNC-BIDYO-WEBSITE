@@ -7,8 +7,8 @@ export const about = {
     "[placeholder: when Bidyo started and what it stands for]",
   ],
   stats: [
-    { value: "[00]", label: "Events covered" },
-    { value: "[00]", label: "Members" },
-    { value: "[0000]", label: "Founded" },
+    { value: "20+", label: "Events covered" },
+    { value: "30+", label: "Members" },
+    { value: "2022", label: "Founded" },
   ],
 };
