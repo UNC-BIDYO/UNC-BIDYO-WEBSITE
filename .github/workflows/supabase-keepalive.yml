@@ -1,11 +1,12 @@
 name: Keep Supabase awake
 
 # Supabase pauses free projects after about a week without activity, which would break the
-# booking form. One small read every 3 days keeps the project active.
+# booking form. Once a day this reads one booking id and writes a timestamp to the settings
+# table (key "keepalive"; nothing else uses it), so the project always has recent activity.
 # Needs the repository secrets SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (supabase/README.md).
 on:
   schedule:
-    - cron: "17 2 */3 * *"
+    - cron: "17 2 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -15,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Read one booking id
+      - name: Read a booking id, write a timestamp
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -26,6 +27,14 @@ jobs:
           fi
           auth=()
           case "$SUPABASE_KEY" in eyJ*) auth=(-H "Authorization: Bearer $SUPABASE_KEY") ;; esac
-          curl --fail --silent --show-error --max-time 30 -o /dev/null -w "Supabase responded %{http_code}\n" \
+          base="${SUPABASE_URL%/}/rest/v1"
+          echo "Project: ${base#https://}" | sed 's/\.supabase\.co.*//'
+          curl --fail --silent --show-error --max-time 30 -o /dev/null -w "Read: Supabase responded %{http_code}\n" \
             -H "apikey: $SUPABASE_KEY" "${auth[@]}" \
-            "${SUPABASE_URL%/}/rest/v1/bookings?select=id&limit=1"
+            "$base/bookings?select=id&limit=1"
+          now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          curl --fail --silent --show-error --max-time 30 -o /dev/null -w "Write: Supabase responded %{http_code}\n" \
+            -X POST -H "apikey: $SUPABASE_KEY" "${auth[@]}" \
+            -H "Content-Type: application/json" -H "Prefer: resolution=merge-duplicates,return=minimal" \
+            -d "{\"key\":\"keepalive\",\"value\":\"$now\",\"updated_at\":\"$now\"}" \
+            "$base/settings?on_conflict=key"
